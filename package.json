@@ -1,0 +1,35 @@
+{
+  "name": "url-shortener",
+  "version": "1.0.0",
+  "description": "Production-style URL shortener backend with analytics and rate limiting",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "echo \"No automated tests configured yet\"",
+    "test:smoke": "powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1"
+  },
+  "keywords": [
+    "url-shortener",
+    "nodejs",
+    "mongodb",
+    "analytics",
+    "rate-limiter"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.2",
+    "helmet": "^8.1.0",
+    "mongoose": "^9.4.1",
+    "morgan": "^1.10.1",
+    "nanoid": "^5.1.9",
+    "qrcode": "^1.5.4",
+    "ua-parser-js": "^2.0.9"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

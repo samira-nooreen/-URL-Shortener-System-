@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PulseLink URL Shortener</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f2f3ef;
+        --ink: #1f2333;
+        --ink-soft: #5d6581;
+        --brand: #e2532f;
+        --brand-dark: #b33a1f;
+        --card: rgba(255, 255, 255, 0.78);
+        --line: rgba(31, 35, 51, 0.14);
+        --ok: #2a8c5f;
+        --bad: #a4322b;
+        --grad-a: #fbe4b7;
+        --grad-b: #b9e9df;
+        --grad-c: #f8cfd3;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Space Grotesk", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 6% 8%, var(--grad-a), transparent 46%),
+          radial-gradient(circle at 88% 16%, var(--grad-b), transparent 42%),
+          radial-gradient(circle at 52% 100%, var(--grad-c), transparent 36%),
+          var(--bg);
+        animation: bloom 1s ease;
+      }
+
+      @keyframes bloom {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .wrap {
+        width: min(1000px, 92vw);
+        margin: 32px auto;
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1.3fr 1fr;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        backdrop-filter: blur(7px);
+        box-shadow: 0 10px 28px rgba(31, 35, 51, 0.08);
+        padding: 18px;
+      }
+
+      .hero {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -10%;
+        top: -20%;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 90deg,
+          #ff925e,
+          #ffe2b8,
+          #9ee5d6,
+          #ffb9ba,
+          #ff925e
+        );
+        opacity: 0.34;
+        filter: blur(26px);
+        pointer-events: none;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3.8vw, 2.6rem);
+        letter-spacing: -0.02em;
+      }
+
+      .lead {
+        margin: 6px 0 0;
+        color: var(--ink-soft);
+      }
+
+      .mono {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      label {
+        font-weight: 600;
+        font-size: 0.88rem;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 12px;
+        font: inherit;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        background: linear-gradient(120deg, var(--brand), #ff834a);
+        color: white;
+        transition:
+          transform 0.12s ease,
+          filter 0.12s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.04);
+      }
+
+      .sub {
+        margin-top: 8px;
+        font-size: 0.86rem;
+        color: var(--ink-soft);
+      }
+
+      .badge {
+        padding: 6px 10px;
+        border-radius: 999px;
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .ok {
+        color: var(--ok);
+      }
+      .bad {
+        color: var(--bad);
+      }
+
+      .result {
+        margin-top: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px dashed var(--line);
+        background: rgba(255, 255, 255, 0.7);
+        min-height: 54px;
+      }
+
+      .grid-2 {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 10px;
+      }
+
+      .kpi {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.65);
+      }
+
+      .kpi .v {
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 10px 0 0;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.78rem;
+        color: #31364d;
+        background: rgba(255, 255, 255, 0.6);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        max-height: 240px;
+        overflow: auto;
+      }
+
+      @media (max-width: 860px) {
+        .wrap {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="card hero">
+        <div>
+          <h1>PulseLink Local Dashboard</h1>
+          <p class="lead">
+            Your URL shortener frontend is now live. Create links, test
+            redirects, and inspect analytics instantly.
+          </p>
+        </div>
+        <span id="healthBadge" class="badge mono">Checking health...</span>
+      </section>
+
+      <section class="card">
+        <h2>Create Short URL</h2>
+        <form id="shortenForm" class="form-grid">
+          <div>
+            <label for="originalUrl">Original URL</label>
+            <input
+              id="originalUrl"
+              placeholder="https://example.com/article"
+              required
+            />
+          </div>
+          <div class="row">
+            <div>
+              <label for="customAlias">Custom alias (optional)</label>
+              <input id="customAlias" placeholder="my-launch" />
+            </div>
+            <div>
+              <label for="expiryDays">Expiry days (optional)</label>
+              <input
+                id="expiryDays"
+                type="number"
+                min="1"
+                max="365"
+                placeholder="7"
+              />
+            </div>
+          </div>
+          <button type="submit">Shorten URL</button>
+        </form>
+        <p class="sub">
+          Tip: your API expects <span class="mono">originalUrl</span>, not
+          <span class="mono">url</span>.
+        </p>
+        <div id="shortenResult" class="result mono"></div>
+      </section>
+
+      <section class="card">
+        <h2>Fetch Stats</h2>
+        <form id="statsForm" class="form-grid">
+          <div>
+            <label for="statsCode">Code</label>
+            <input id="statsCode" placeholder="abc123" required />
+          </div>
+          <button type="submit">Load Analytics</button>
+        </form>
+
+        <div class="grid-2">
+          <div class="kpi">
+            <div>Total Clicks</div>
+            <div id="totalClicks" class="v">-</div>
+          </div>
+          <div class="kpi">
+            <div>Unique Clicks</div>
+            <div id="uniqueClicks" class="v">-</div>
+          </div>
+        </div>
+
+        <pre id="statsJson">No stats loaded yet.</pre>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

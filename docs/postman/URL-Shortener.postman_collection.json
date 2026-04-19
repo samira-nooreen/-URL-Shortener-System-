@@ -1,0 +1,234 @@
+{
+  "info": {
+    "_postman_id": "9f5af0e4-5f08-4b72-a7ec-a02f72f8f7b0",
+    "name": "URL Shortener - Production Tests",
+    "description": "Collection for validating shorten, redirect, stats, qr, and rate limit behavior.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "originalUrl",
+      "value": "https://google.com"
+    },
+    {
+      "key": "code",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Health is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shorten URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originalUrl\": \"{{originalUrl}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/shorten",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "shorten"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Shorten returns 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const data = pm.response.json();",
+              "pm.test('Response has code and shortUrl', function () {",
+              "  pm.expect(data.code).to.be.a('string');",
+              "  pm.expect(data.shortUrl).to.be.a('string');",
+              "});",
+              "pm.collectionVariables.set('code', data.code);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Redirect by Code",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/{{code}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "{{code}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Redirect is 3xx', function () {",
+              "  pm.expect(pm.response.code).to.be.oneOf([301, 302, 307, 308]);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stats by Code",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/stats/{{code}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stats",
+            "{{code}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Stats returns 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const data = pm.response.json();",
+              "pm.test('Stats fields exist', function () {",
+              "  pm.expect(data.totalClicks).to.be.a('number');",
+              "  pm.expect(data.timeSeries).to.be.an('array');",
+              "  pm.expect(data.deviceBreakdown).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "QR by Code",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/qr/{{code}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "qr",
+            "{{code}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('QR returns 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const data = pm.response.json();",
+              "pm.test('QR payload has data URL', function () {",
+              "  pm.expect(data.qrCodeDataUrl).to.include('data:image/png;base64');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rate Limit Check (single request)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originalUrl\": \"{{originalUrl}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/shorten",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "shorten"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Either accepted or rate limited', function () {",
+              "  pm.expect(pm.response.code).to.be.oneOf([201, 429]);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}
