@@ -86,7 +86,7 @@ Returns total clicks, unique clicks, daily click series, device breakdown, and t
 
 Open:
 
-- http://localhost:3000
+- https://url-d6m4.onrender.com/
 
 The dashboard lets you:
 
