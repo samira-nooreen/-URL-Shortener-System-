@@ -6,7 +6,7 @@ const ClickLog = require('../models/ClickLog');
 const env = require('../config/env');
 const urlCache = require('../utils/cache');
 
-const generateCode = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 7);
+const generateCode = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', env.shortCodeLength);
 
 function buildExpiryDate(expiryDays) {
   if (!expiryDays) {

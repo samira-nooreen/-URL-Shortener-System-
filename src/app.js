@@ -18,6 +18,20 @@ app.use(latencyLogger);
 app.use(rateLimiter);
 app.use(express.static(path.join(__dirname, '../public')));
 
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'URL Shortener API',
+    status: 'ok',
+    docs: {
+      health: '/health',
+      shorten: 'POST /shorten',
+      stats: 'GET /stats/:code',
+      qr: 'GET /qr/:code',
+      redirect: 'GET /:code',
+    },
+  });
+});
+
 app.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
